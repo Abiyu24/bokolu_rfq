@@ -1,0 +1,153 @@
+<odoo>
+    <template id="report_template_local_rfq">
+        <t t-call="web.external_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <main>
+
+                        <!-- Header -->
+                        <div class="row">
+                            <h1 style="text-align: center; color: purple;">Request for Quotation</h1>
+                        </div>
+                        <div style="flex: 1; text-align: left;">
+                            <strong style="color: purple;">Reference:</strong>
+                            <t t-esc="doc.reference or 'N/A'"/>
+                        </div>
+                        <hr/>
+
+                        <!-- Vendor and Company Information -->
+                        <div style="margin-top: 20px;">
+                            <group>
+
+                                <div style="float: right; width: 48%; padding-left: 2%;">
+
+
+                                    <strong style="color: purple;">Phone:</strong>
+                                    <span>_________________________________</span>
+                                    <br/>
+                                    <strong style="color: purple;">Email:</strong>
+                                    <span>_________________________________</span>
+                                    <!-- Company Information -->
+                                    <!-- <strong style="color: purple;">Company:</strong>
+                                    <t t-esc="doc.company_id.name or 'N/A'"/> 
+                                    <br/>
+                                    <strong style="color: purple;">Address:</strong>
+                                    <t t-esc="doc.company_id.street or 'N/A'"/> 
+                                    <br/>
+                                    <strong style="color: purple;">VAT:</strong>
+                                    <t t-esc="doc.company_id.vat or 'N/A'"/> 
+                                    <br/>
+                                    <strong style="color: purple;">Phone:</strong>
+                                    <t t-esc="doc.company_id.phone or 'N/A'"/> 
+                                    <br/>
+                                    <strong style="color: purple;">Email:</strong>
+                                    <t t-esc="doc.company_id.email or 'N/A'"/> -->
+                                </div>
+
+                                <div style="float: left; width: 48%; padding-right: 2%;">
+                                    <!-- Vendor Information -->
+                                    <strong style="color: purple;">Vendor:</strong>
+                                    <span>________________________________</span>
+                                    <br/>
+                                    <strong style="color: purple;">Address:</strong>
+                                    <span>________________________________</span>
+                                    <br/>
+                                    <strong style="color: purple;">TIN NO:</strong>
+                                    <span>_________________________________</span>
+
+
+                                </div>
+                            </group>
+                        </div>
+                        <br style="clear: both;"/>
+                        <hr/>
+
+                        <!-- Product Table -->
+                        <div style="margin-top: 20px;">
+                            <table class="table table-sm"
+                                   style="width: 100%; border-collapse: collapse; border: 1px solid black;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid black;">
+                                        <th style="text-align: left; border-right: 1px solid black; color: purple;">
+                                            Product
+                                        </th>
+                                        <th style="text-align: left; border-right: 1px solid black; color: purple;">
+                                            Quantity
+                                        </th>
+                                        <th style="text-align: left; border-right: 1px solid black; color: purple;">Unit
+                                            Price
+                                        </th>
+                                        <th style="text-align: left; color: purple;">Total Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.line_ids" t-as="line">
+                                        <tr>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.product_id.display_name or ''"/>
+                                            </td>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.quantity if line.quantity != 0.0 else ''"/>
+                                            </td>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.price_unit if line.price_unit != 0.0 else ''"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.quantity * line.price_unit if (line.quantity * line.price_unit) != 0.0 else ''"/>
+                                            </td>
+                                        </tr>
+
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Additional Fields Section -->
+                        <div style="margin-top: 20px;">
+
+                            <!-- First Row - Prepared By and Checked By -->
+                            <div style="display: flex; justify-content: space-between;">
+                                <div style="width: 48%; float: left;">
+                                    <strong style="color: purple;">Prepared By:</strong>
+                                    <t t-esc="doc.prepared_by.name or ''"/>
+                                </div>
+                                <br>
+                                </br>
+                                <div style="width: 48%; float: right;">
+                                    <strong style="color: purple;">Checked By:</strong>
+                                    <t t-esc="doc.checked_by.name or ''"/>
+                                </div>
+                            </div>
+                            <br/>
+
+
+                            <!-- Third Row - Approved By and Authorized By -->
+                            <div style="display: flex; justify-content: space-between;">
+                                <div style="width: 48%; float: left;">
+                                    <strong style="color: purple;">Approved By:</strong>
+                                    <t t-esc="doc.approved_by.name or ''"/>
+                                </div>
+                                <br>
+                                </br>
+                                <div style="width: 48%; float: right;">
+                                    <strong style="color: purple;">Authorized By:</strong>
+                                    <t t-esc="doc.authorized_by.name or ''"/>
+                                </div>
+                            </div>
+                        </div>
+
+                    </main>
+                </div>
+            </t>
+        </t>
+    </template>
+    <record id="action_reports_local_rfq" model="ir.actions.report">
+        <field name="name">Local RFQ Report</field>
+        <field name="model">local.create.rfq</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_purchase_order.report_template_local_rfq</field>
+        <field name="print_report_name">'Local RFQ - %s' % (object.reference)</field>
+        <field name="binding_model_id" ref="model_local_create_rfq"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

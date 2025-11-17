@@ -1,0 +1,217 @@
+<odoo>
+    <data>
+        <!-- tree view for RFQs -->
+        <record id="view_local_create_rfq_tree" model="ir.ui.view">
+            <field name="name">local.create.rfq.tree</field>
+            <field name="model">local.create.rfq</field>
+            <field name="arch" type="xml">
+                <tree string="Local RFQ">
+                    <field name="reference"/>
+                    <field name="request_department"/>
+                    <field name="request_date"/>
+                    <field name="vendor_id"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_local_create_rfq_form" model="ir.ui.view">
+            <field name="name">local.create.rfq.form</field>
+            <field name="model">local.create.rfq</field>
+            <field name="arch" type="xml">
+                <form string="Local RFQ">
+                    <header>
+                        <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                                groups="custom_purchase_order.group_local_purchase_request_user, custom_purchase_order.group_local_purchase_request_ceo"
+                                invisible="state != 'draft'"/>
+                        <button name="action_send" type="object" string="Approve Winner" class="btn-success"
+                                groups="custom_purchase_order.group_local_purchase_request_pm_manager, custom_purchase_order.group_local_purchase_request_ceo"
+                                invisible="state !='submit'"/>
+                        <button name="action_send_for_approval" type="object" string="Send for Committee Approval"
+                                invisible="state != 'confirmed'"/>
+                        <button name="action_approve_level_1" string="Approve Level 1"
+                                type="object" class="oe_highlight"
+                                groups="custom_purchase_order.group_rfq_committee_1"
+                                invisible="state !='to_approve'"/>
+                        <button name="action_approve_level_2" string="Approve Level 2"
+                                type="object" class="oe_highlight"
+                                groups="custom_purchase_order.group_rfq_committee_2"
+                                invisible="state !='to_approve'"/>
+                        <button name="action_approve_level_3" string="Approve Level 3"
+                                type="object" class="oe_highlight"
+                                groups="custom_purchase_order.group_rfq_committee_3"
+                                invisible="state !='to_approve'"/>
+                        <button name="action_reset_to_draft" type="object" string="Reset to Draft" class="btn-secondary"
+                                invisible="state  in ('draft','cancelled')"/>
+                        <button name="action_cancel" type="object" string="Cancel" class="btn-danger"
+                                invisible="state in ('draft','cancelled')"/>
+                        <button name="action_reject" type="object" string="Reject"
+                                invisible="state != 'to_approve'"/>
+
+
+                        <field name="state" widget="statusbar"/>
+                    </header>
+
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" name="action_create_po" type="object" icon="fa-file-text-o"
+                                    invisible="state != 'sent'">
+
+                                <div class="o_stat_info">
+                                    <span class="o_stat_value">Create PO</span>
+                                </div>
+                            </button>
+
+                            <button class="oe_stat_button" name="action_view_po" type="object" icon="fa-file-text-o"
+                                    invisible="state != 'sent'">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="po_count" widget="statinfo" string="PO(S)"/>
+                                    </span>
+                                </div>
+                            </button>
+
+                        </div>
+
+                        <div class="oe_title">
+                            <h1>
+                                <field name="reference" readonly="1"/>
+                            </h1>
+                        </div>
+
+                        <div class="oe_title">
+                            <h4>
+                                <field name="purchase_request_id" readonly="1" options="{'no_open': False}"/>
+                            </h4>
+                        </div>
+                        <group>
+                            <group>
+
+                                <field name="request_date"/>
+                                <field name="purchase_type" invisible="1"/>
+                                <field name="requested_by"
+                                       readonly="state in ('preparedby', 'approverfq', 'draft', 'confirmed', 'sent')"/>
+                                <field name="request_department"/>
+                                <field name="approved_by" invisible="state in ('preparedby', 'draft')"/>
+                            </group>
+                            <group>
+                                <field name="remark"/>
+                                <field name="compute_vendor" widget="many2many_tags"/>
+                                <div class="oe_button_box" style="display: flex; gap: 30px; justify-content: flex-end;">
+                                    <button name="action_compute_winner"
+                                            type="object"
+                                            string="Pick Winner for Goods"
+                                            class="btn btn-primary"
+                                            invisible="state != 'submit'">
+                                        <i class="fa fa-calculator" aria-hidden="true"></i>
+                                        Pick Winner for Goods
+                                    </button>
+                                </div>
+                                <!--field name="company_ids"/-->
+                                <!--field name="committee_id" widget="badge"/-->
+                            </group>
+                            <group>
+
+                                <!--div class="oe_button_box" style="display: flex; gap: 30px; justify-content: flex-end;">
+                                    <button name="action_compute_winner"
+                                            type="object"
+                                            string="Pick Winner for Goods"
+                                            class="btn btn-primary"
+                                            invisible="state != 'confirmed'">
+                                        <i class="fa fa-calculator" aria-hidden="true"></i>
+                                        Pick Winner for Goods
+                                    </button>
+
+                                    <button name="action_pick_winner"
+                                            type="object" 
+                                            string="Pick Winner for Service" 
+                                            class="btn btn-primary" 
+                                            invisible="state != 'confirmed' or (not purchase_type or purchase_type != 'service')">
+                                        <i class="fa fa-calculator" aria-hidden="true"></i> Pick Winner for Service
+                                    </button>
+
+
+                                </div-->
+
+                            </group>
+                        </group>
+
+                        <field name="local_po_created" invisible="1"/>
+                        <field name="show_create_po_button" invisible="1"/>
+                        <field name="product_details" invisible="1"/>
+                        <field name="winner_detail_ids" invisible="1"/>
+
+
+                        <notebook>
+                            <page string="Products">
+                                <field name="line_ids">
+                                    <tree string="RFQ Lines" decoration-success="winner == 'win'"
+                                          decoration-danger="winner == 'lost'" editable="bottom">
+                                        <field name="vendor_id"/>
+                                        <field name="product_id"/>
+                                        <field name="uom_id" readonly="1"/>
+                                        <field name="quantity"/>
+                                        <field name="price_unit"/>
+                                        <field name="price_total"/>
+                                        <field name="technical_by_percent" widget="percentage"/>
+                                        <field name="financial" widget="percentage"/>
+                                        <field name="available_product_ids" invisible="1"/>
+                                        <field name="winner" attinvisible="not winner"/>
+                                        <button name="action_accept" type="object" icon="fa-check" string="Accept"
+                                                invisible="not winner"/>
+                                        <button name="action_refuse" type="object" icon="fa-times" string="Refuse"
+                                                invisible="not winner"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Other Information">
+                                <group>
+                                    <group string="Document attachments ">
+                                        <field name="technical_attachment_id" string="Technical document"/>
+                                        <field name="financial_attachment_id" string="Financial Document"/>
+                                    </group>
+                                    <group string="3-Committee Approval">
+                                        <field name="approver_1_id" readonly="1"/>
+                                        <field name="approved_by_1" widget="boolean_button"
+                                               options="{'terminology': 'Approved'}"/>
+                                        <field name="approver_2_id" readonly="1"/>
+                                        <field name="approved_by_2" widget="boolean_button"
+                                               options="{'terminology': 'Approved'}"/>
+                                        <field name="approver_3_id" readonly="1"/>
+                                        <field name="approved_by_3" widget="boolean_button"
+                                               options="{'terminology': 'Approved'}"/>
+                                        <field name="approval_notes" placeholder="Reason..."
+                                               invisible="state != 'rejected'"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                        </notebook>
+
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action for Local RFQ -->
+        <record id="action_local_create_rfq" model="ir.actions.act_window">
+            <field name="name">Local RFQ</field>
+            <field name="res_model">local.create.rfq</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="view_local_create_rfq_tree"/>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    Click to create a new RFQ.
+                </p>
+            </field>
+        </record>
+
+        <!-- Menu item for Local RFQ -->
+        <menuitem id="menu_local_create_rfq"
+                  name="Local RFQ"
+                  parent="purchase.menu_purchase_rfq"
+                  sequence="3"
+                  action="action_local_create_rfq"/>
+    </data>
+</odoo>

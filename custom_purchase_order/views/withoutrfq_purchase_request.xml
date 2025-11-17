@@ -1,0 +1,166 @@
+<odoo>
+    <record id="view_without_rfq_local_purchase_form" model="ir.ui.view">
+        <field name="name">without.rfq.local.purchase.form</field>
+        <field name="model">without.rfq.local.purchase</field>
+        <field name="arch" type="xml">
+            <form string="Without RFQ Local Purchase">
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            groups="custom_purchase_order.group_local_purchase_request_user, custom_purchase_order.group_local_purchase_request_ceo"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Verify" class="btn-primary"
+                            groups="custom_purchase_order.group_local_purchase_request_pm_manager, custom_purchase_order.group_local_purchase_request_ceo"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_budget_approve" type="object" string="Budget Approved" class="btn-primary"
+                            groups="custom_purchase_order.group_local_purchase_request_finance_manager, custom_purchase_order.group_local_purchase_request_ceo"
+                            invisible="state != 'approved'"/>
+                    <button name="action_pm_approve" type="object" string="PM Approved" class="btn-primary"
+                            groups="custom_purchase_order.group_local_purchase_request_pm_manager, custom_purchase_order.group_local_purchase_request_ceo"
+                            invisible="state != 'budget'"/>
+                    <button name="action_ceo_approve" type="object" string="CEO Approved" class="btn-primary"
+                            groups="custom_purchase_order.group_local_purchase_request_ceo"
+                            invisible="state != 'pmapproved'"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-danger"
+                            groups="custom_purchase_order.group_local_purchase_request_pm_manager, custom_purchase_order.group_local_purchase_request_ceo"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" class="btn-secondary"
+                            groups="custom_purchase_order.group_local_purchase_request_pm_manager, custom_purchase_order.group_local_purchase_request_finance_manager, custom_purchase_order.group_local_purchase_request_ceo"/>
+
+                    <field name="state" widget="statusbar"/>
+
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_create_dpo" type="object" icon="fa-file-text-o"
+                                invisible="state !='done'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">Create PO</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" name="action_view_dpo" type="object" icon="fa-file-text-o"
+                                invisible="not local_po_created and state != 'done'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="count_withoutrfq_po" widget="statinfo" string=" PO(S)"/>
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference_wrfq" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+
+                        <group>
+
+                            <field name="requested_by" readonly="1"/>
+                            <field name="request_department" readonly="1"/>
+                            <!--field name="approved_by" readonly="1"/-->
+                            <field name="vendor_id"/>
+                            <!--field name="customer_order_ids" widget="many2many_tags"/-->
+
+                        </group>
+                        <group>
+                            <field name="request_date"/>
+                            <field name="budgetary_position" invisible="state != 'approved'"/>
+                            <field name="budget_liness" invisible="state != 'approved'"/>
+                            <field name="product_details" invisible="1"/>
+
+                        </group>
+
+
+                    </group>
+
+
+                    <field name="show_create_po_button" invisible="1"/>
+                    <field name="local_po_created" invisible="1"/>
+                    <field name="state" invisible="1"/>
+
+
+                    <notebook>
+                        <page string="Product Lines">
+                            <field name="line_ids" widget="one2many_tree" mode="tree,kanban">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <!--field name="price_total" /-->
+                                    <field name="price_subtotal"/>
+
+                                </tree>
+                            </field>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- tree view for listing Without RFQ Local Purchase requests -->
+    <record id="view_without_rfq_local_purchase_tree" model="ir.ui.view">
+        <field name="name">without.rfq.local.purchase.tree</field>
+        <field name="model">without.rfq.local.purchase</field>
+        <field name="arch" type="xml">
+            <tree string="Without RFQ Local Purchases">
+                <field name="reference_wrfq"/>
+                <field name="request_date"/>
+                <field name="requested_by"/>
+                <field name="request_department"/>
+                <field name="approved_by"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_without_rfq_local_purchase_inherit_market_analysis" model="ir.ui.view">
+        <field name="name">without.rfq.local.purchase.form.inherit.ma</field>
+        <field name="model">without.rfq.local.purchase</field>
+        <field name="inherit_id" ref="view_without_rfq_local_purchase_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='reference_wrfq']" position="after">
+                <group>
+                    <field name="market_analysis_id" readonly="1" widget="many2one"
+                           options="{'no_open': False, 'no_create': True}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!--record id="view_without_rfq_local_purchase_inherit_store_request" model="ir.ui.view">
+        <field name="name">without.rfq.local.purchase.form.inherit.store</field>
+        <field name="model">without.rfq.local.purchase</field>
+        <field name="inherit_id" ref="view_without_rfq_local_purchase_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='reference_wrfq']" position="after">
+                <group>
+                    <field name="store_request_id" readonly="1" widget="many2one"
+                           options="{'no_open': False, 'no_create': True}"/>
+                </group>
+            </xpath>
+        </field>
+    </record-->
+
+
+    <!-- Action to open Without RFQ Local Purchase requests -->
+    <record id="action_without_rfq_local_purchase" model="ir.actions.act_window">
+        <field name="name">Direct Purchase Request</field>
+        <field name="res_model">without.rfq.local.purchase</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_without_rfq_local_purchase_tree"/>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- Menu item to access Without RFQ Local Purchases -->
+    <menuitem id="menu_withoutrfq_purchase_request"
+              name="local Purchase Requests"
+              parent="direct_procurement_menu"
+              sequence="2"
+              action="action_without_rfq_local_purchase"/>
+</odoo>

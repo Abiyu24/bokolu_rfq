@@ -1,0 +1,50 @@
+<odoo>
+    <!-- Committee Form View -->
+    <record id="view_purchase_rfq_committee_form" model="ir.ui.view">
+        <field name="name">purchase.committee.form</field>
+        <field name="model">purchase.committee</field>
+        <field name="arch" type="xml">
+            <form string="RFQ Committee">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="member_ids" widget="many2many_tags"/>
+                        <field name="description"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Committee Tree View -->
+    <record id="view_purchase_rfq_committee_tree" model="ir.ui.view">
+        <field name="name">purchase.committee.tree</field>
+        <field name="model">purchase.committee</field>
+        <field name="arch" type="xml">
+            <tree string="RFQ Committees">
+                <field name="name"/>
+                <field name="member_ids"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for Committees -->
+    <record id="action_purchase_committee" model="ir.actions.act_window">
+        <field name="name">Committees</field>
+        <field name="res_model">purchase.committee</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_purchase_committee_root"
+              name="RFQ Committees"
+              parent="purchase.menu_purchase_config"
+              sequence="74"/>
+
+    <menuitem id="menu_purchase_committee"
+              name="Committees"
+              parent="menu_purchase_committee_root"
+              action="action_purchase_committee"
+              sequence="1"/>
+</odoo>

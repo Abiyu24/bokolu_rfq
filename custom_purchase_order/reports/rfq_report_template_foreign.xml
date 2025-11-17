@@ -1,0 +1,104 @@
+<odoo>
+    <template id="report_template_foreign">
+        <t t-call="web.external_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <main>
+                        <!-- Header -->
+                        <div class="row">
+                            <h1 style="text-align: center;">Request for Quotation</h1>
+                        </div>
+                        <div style="flex: 1; text-align: left;">
+                            <strong>Reference:</strong>
+                            <t t-esc="doc.foreign_reference or 'N/A'"/>
+                        </div>
+                        <hr/>
+
+                        <!-- Vendor and Company Information -->
+                        <div style="margin-top: 20px;">
+                            <group>
+                                <div style="float: right; width: 48%; padding-left: 2%;">
+                                    <!-- Vendor Information -->
+                                    <strong>Vendor:</strong>
+                                    <t t-esc="doc.vendor_id.name or 'N/A'"/>
+                                    <br/>
+                                    <!-- <strong style="color: purple;">Address: </strong>
+                                    <t t-esc="doc.vendor_id.partner_id.street or 'N/A'"/>
+                                    <br/>
+                                    <strong style="color: purple;">Phone: </strong>
+                                    <t t-esc="doc.vendor_id.partner_id.phone or 'N/A'"/>
+                                    <br/>
+                                    <strong style="color: purple;">Email: </strong>
+                                    <t t-esc="doc.vendor_id.partner_id.email or 'N/A'"/> -->
+                                </div>
+
+                                <div style="float: left; width: 48%; padding-right: 2%;">
+
+                                    <!-- Company Information (optional, you can uncomment if needed) -->
+                                    <strong>Company:</strong>
+                                    <t t-esc="doc.company_id.name or 'N/A'"/>
+                                    <br/>
+                                    <strong>Address:</strong>
+                                    <t t-esc="doc.company_id.street or 'N/A'"/>
+                                    <br/>
+                                    <strong>VAT:</strong>
+                                    <t t-esc="doc.company_id.vat or 'N/A'"/>
+                                    <br/>
+                                    <strong>Phone:</strong>
+                                    <t t-esc="doc.company_id.phone or 'N/A'"/>
+                                    <br/>
+                                    <strong>Email:</strong>
+                                    <t t-esc="doc.company_id.email or 'N/A'"/>
+                                </div>
+                            </group>
+                        </div>
+                        <br style="clear: both;"/>
+                        <hr/>
+
+                        <!-- Product Table -->
+                        <div style="margin-top: 20px;">
+                            <table class="table table-sm"
+                                   style="width: 100%; border-collapse: collapse; border: 1px solid black;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid black;">
+                                        <th style="text-align: left; border-right: 1px solid black;">Product</th>
+                                        <th style="text-align: left; border-right: 1px solid black;">Quantity</th>
+                                        <th style="text-align: left; border-right: 1px solid black;">Unit Price</th>
+                                        <th style="text-align: left;">Total Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.line_ids" t-as="line">
+                                        <tr>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.product_id.display_name or ''"/>
+                                            </td>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.quantity if line.quantity != 0.0 else ''"/>
+                                            </td>
+                                            <td style="border-right: 1px solid black;">
+                                                <t t-esc="line.price_unit if line.price_unit != 0.0 else ''"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.quantity * line.price_unit if (line.quantity * line.price_unit) != 0.0 else ''"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+            </t>
+        </t>
+    </template>
+    <record id="action_reports_foreign_create_rfq" model="ir.actions.report">
+        <field name="name">Foreign RFQ Report</field>
+        <field name="model">foreign.create.rfq</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_purchase_order.report_template_foreign</field>
+        <field name="print_report_name">'Foreign RFQ - %s' % (object.foreign_reference)</field>
+        <field name="binding_model_id" ref="model_foreign_create_rfq"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

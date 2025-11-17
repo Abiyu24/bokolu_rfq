@@ -1,0 +1,359 @@
+<odoo>
+    <!-- Actions for Local Purchase Orders -->
+
+    <record id="view_purchase_type_form_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.custom</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="purchase_type" readonly="1"/>
+                <field name="rfq_reference" invisible="purchase_type != 'local'"/>
+                <field name="foreign_rfq_reference" invisible="purchase_type != 'foreign'"/>
+                <field name="without_rfq_reference" invisible="purchase_type != 'direct'"/>
+            </xpath>
+            <!-- Add references to the form to control purchase_type -->
+            <!--xpath expr="//sheet" position="inside">
+                <group>
+
+                </group>
+            </xpath-->
+        </field>
+    </record>
+
+    <record id="view_foreign_purchase_order_form" model="ir.ui.view">
+        <field name="name">foreign.purchase.order.form</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+
+
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                <page string="Ordering" name="ordering"
+                      invisible="purchase_type != 'foreign'">
+
+
+                    <notebook>
+                        <page string="Import Permit and Insurance" name="import_permit_insurance">
+                            <group>
+                                <group string="INSURANCE DETAIL">
+                                    <field name="insurance_policy_number"/>
+                                    <field name="insurance_company"/>
+                                    <field name="insurance_date"/>
+                                    <field name="insurance_premium_cost"/>
+
+                                </group>
+
+                                <group string="Supplier Details">
+                                    <field name="vendor_id" readonly="1"/>
+                                    <field name="payment_due_date"/>
+                                </group>
+                                <group string="Goods Details">
+                                    <!--field name="proforma_invoice_ids" >
+                                        <tree editable="bottom">
+                                            <field name="proforma_invoice" />
+                                            <field name="amount" />
+                                            <field name="currency_id" />
+                                        </tree>
+                                    </field-->
+                                    <field name="proforma_invoice_date" readonly="1"/>
+                                    <field name="goods_description"/>
+                                    <field name="hs_code"/>
+                                    <field name="quantity"/>
+                                </group>
+                                <group string="Importer Document Attachment">
+                                    <!--field name="importer_id" readonly="1"/-->
+                                    <field name="insurance_certificate" widget="binary"
+                                           filename="insurance_certificate_filename"/>
+                                    <field name="import_permit" widget="binary"
+                                           filename="import_permit_filename"/>
+                                </group>
+                                <group string="Import Permit Detail">
+                                    <field name="import_permit_number"/>
+                                    <field name="import_permit_date"/>
+                                    <field name="import_permit_approved"/>
+                                    <field name="lpco_number"/>
+                                    <field name="margin"/>
+                                    <field name="deposit_amount"/>
+                                    <field name="deposit_date"/>
+                                    <field name="bank_service_charge"/>
+
+
+                                </group>
+                                <group string="Financial Details">
+                                    <field name="price_amount"/>
+                                    <field name="currency_id"/>
+                                    <field name="payment_terms"/>
+                                    <field name="exchange_rate"/>
+                                    <field name="total_amount_etb" readonly="1"/>
+                                    <field name="amount_in_word" readonly="1"/>
+                                </group>
+                                <group string="Logistics Details">
+                                    <field name="port_of_entry"/>
+                                    <field name="expected_arrival_date"/>
+                                </group>
+                                <group string="Bank Details">
+                                    <field name="bank"/>
+                                    <field name="branch"/>
+                                    <field name="nbe_number"/>
+                                    <field name="approved_date"/>
+                                </group>
+
+
+                            </group>
+                        </page>
+
+
+                    </notebook>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- <record id="view_local_purchase_order_form" model="ir.ui.view">
+        <field name="name">local.purchase.order.form</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                
+            </xpath>
+            
+        </field>
+    </record> -->
+
+    <!-- <record id="view_direct_purchase_order_form" model="ir.ui.view">
+        <field name="name">direct.purchase.order.form</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+           
+            <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                
+            </xpath>
+        </field>
+    </record> -->
+
+    <record id="action_local_purchase_order" model="ir.actions.act_window">
+        <field name="name">Local Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'local')]</field>
+        <field name="context">{'purchase_type': 'local'}</field>
+    </record>
+
+    <record id="action_foreign_purchase_order" model="ir.actions.act_window">
+        <field name="name">Foreign Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'foreign')]</field>
+        <field name="context">{'purchase_type': 'foreign'}</field>
+    </record>
+
+    <record id="action_direct_purchase_order" model="ir.actions.act_window">
+        <field name="name">Direct Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'direct')]</field>
+        <field name="context">{'purchase_type': 'direct'}</field>
+    </record>
+
+    <!-- <record id="action_local_purchase_order" model="ir.actions.act_window">
+        <field name="name">Local Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'local')]</field>
+        <field name="context">{'purchase_type': 'local', 'form_view_id': 'custom_purchase_order.view_local_purchase_order_form'}</field>
+    </record>
+
+   
+
+    <record id="action_foreign_purchase_order" model="ir.actions.act_window">
+        <field name="name">Foreign Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'foreign')]</field>
+        <field name="context">{'purchase_type': 'foreign', 'form_view_id': 'custom_purchase_order.view_foreign_purchase_order_form'}</field>
+    </record>
+
+    <record id="action_direct_purchase_order" model="ir.actions.act_window">
+        <field name="name">Direct Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('purchase_type', '=', 'direct')]</field>
+        <field name="context">{'purchase_type': 'direct', 'form_view_id': 'custom_purchase_order.view_direct_purchase_order_form'}</field>
+    </record> -->
+
+    <record id="view_purchase_order_form_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.custom.button</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']/button[@name='action_view_picking']" position="before">
+
+                <button name="action_view_create_payment"
+                        type="object"
+                        class="oe_stat_button"
+                        string="View Payment Requests (%d)"
+                        invisible="state != 'purchase'"
+                        icon="fa-money">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="custom_count" widget="statinfo"/>
+                        </span>
+                    </div>
+                </button>
+
+                <button name="custom_create_function"
+                        type="object"
+                        class="oe_stat_button"
+                        string="Payment Request"
+                        icon="fa-money"
+                        invisible="state !='purchase'">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Payment Request</span>
+                    </div>
+                </button>
+
+            </xpath>
+        </field>
+    </record>
+
+
+    <menuitem id="local_procurement_menu"
+              name="Local With Proforma Procurement"
+              parent="purchase.menu_procurement_management"
+
+              sequence="0"/>
+
+
+    <menuitem id="direct_procurement_menu"
+              name="Local Without proforma Procurement"
+              parent="purchase.menu_procurement_management"
+              action="action_direct_purchase_order"
+              sequence="1"/>
+    <menuitem id="foreign_procurement_menu"
+              name="Foreign Procurement"
+              parent="purchase.menu_procurement_management"
+
+              sequence="2"/>
+
+
+    <!-- <record id="local_procurement_menu" model="ir.ui.menu">
+        <field name="name">Local Procurement</field>
+        <field name="parent_id" ref="purchase.menu_purchase_root"/>
+        <field name="sequence" eval="1"/>
+    </record> -->
+
+    <!-- <record id="foreign_procurement_menu" model="ir.ui.menu">
+        <field name="name">Foreign Procurement</field>
+        <field name="parent_id" ref="purchase.menu_purchase_root"/>
+        <field name="sequence" eval="2"/>
+    </record> -->
+
+    <!-- <record id="direct_procurement_menu" model="ir.ui.menu">
+        <field name="name">Direct Procurement</field>
+        <field name="parent_id" ref="purchase.menu_purchase_root"/>
+        <field name="sequence" eval="3"/>
+    </record> -->
+
+    <record id="direct_purchase_order_menu" model="ir.ui.menu">
+        <field name="name">Direct Purchase Orders</field>
+        <field name="parent_id" ref="purchase.menu_purchase_form_action"/>
+        <field name="action" ref="action_direct_purchase_order"/>
+    </record>
+
+    <record id="local_purchase_order_menu" model="ir.ui.menu">
+        <field name="name">Local Purchase Orders</field>
+        <field name="parent_id" ref="purchase.menu_purchase_form_action"/>
+        <field name="action" ref="action_local_purchase_order"/>
+    </record>
+    <!--record id="local_purchase_order_menu" model="ir.ui.menu">
+        <field name="name">Local Purchase Orders</field>
+        <field name="parent_id" ref="local_procurement_menu"/>
+        <field name="action" ref="action_local_purchase_order"/>
+    </record-->
+
+    <record id="foreign_purchase_order_menu" model="ir.ui.menu">
+        <field name="name">Foreign Purchase Orders</field>
+        <field name="parent_id" ref="purchase.menu_purchase_form_action"/>
+        <field name="action" ref="action_foreign_purchase_order"/>
+    </record>
+</odoo>
+
+
+        <!-- <odoo>
+
+            Actions for Local Purchase Orders
+            <record id="action_local_purchase_order" model="ir.actions.act_window">
+                <field name="name">Local Purchase Orders</field>
+                <field name="res_model">purchase.order</field>
+                <field name="view_mode">tree,form</field>
+                <field name="domain">[('purchase_type', '=', 'local')]</field>
+                <field name="context">{'purchase_type': 'local'}</field>
+            </record>
+
+            Actions for Foreign Purchase Orders
+            <record id="action_foreign_purchase_order" model="ir.actions.act_window">
+                <field name="name">Foreign Purchase Orders</field>
+                <field name="res_model">purchase.order</field>
+                <field name="view_mode">tree,form</field>
+                <field name="domain">[('purchase_type', '=', 'foreign')]</field>
+                <field name="context">{'purchase_type': 'foreign'}</field>
+            </record>
+
+            <record id="view_purchase_order_form" model="ir.ui.view">
+                <field name="name">purchase.order.form</field>
+                <field name="model">purchase.order</field>
+                <field name="inherit_id" ref="purchase.purchase_order_form"/>
+                <field name="arch" type="xml">
+                    <form string="Purchase Order">
+                        <header>
+
+                        </header>
+                        <sheet>
+
+                            <field name="company_id" invisible="1"/>
+                            <group>
+
+                            </group>
+                        </sheet>
+                    </form>
+                    <xpath expr="//field[@name='partner_ref']" position="after">
+                        <field name="rfq_request_id" string="RFQ Reference" options="{'no_open': False}"/>
+
+                    </xpath>
+                </field>
+            </record>
+
+            Parent Menu for Local Procurement
+            <record id="local_procurement_menu" model="ir.ui.menu">
+                <field name="name">Local Procurement</field>
+                <field name="parent_id" ref="purchase.menu_purchase_root"/>
+                <field name="sequence" eval="10"/>
+            </record>
+
+            Foreign Procurement Menu
+            <record id="foreign_procurement_menu" model="ir.ui.menu">
+                <field name="name">Foreign Procurement</field>
+                <field name="parent_id" ref="purchase.menu_purchase_root"/>
+                <field name="sequence" eval="20"/>
+            </record>
+
+            Menu for Local Purchase Orders
+            <record id="local_purchase_order_menu" model="ir.ui.menu">
+                <field name="name">Local Purchase Order</field>
+                <field name="parent_id" ref="local_procurement_menu"/>
+                <field name="action" ref="action_local_purchase_order"/>
+            </record>
+
+            Menu for Foreign Purchase Orders
+            <record id="foreign_purchase_order_menu" model="ir.ui.menu">
+                <field name="name">Foreign Purchase Order</field>
+                <field name="parent_id" ref="foreign_procurement_menu"/>
+                <field name="action" ref="action_foreign_purchase_order"/>
+            </record>
+        </odoo> -->
